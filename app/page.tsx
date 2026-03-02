@@ -231,9 +231,22 @@ export default function IntegrationResearchAssistant() {
 
   // Navigate sidebar
   const handleNavigate = useCallback((view: string) => {
-    if (view === 'dashboard') goToDashboard()
-    // Other nav items could be added later
+    if (view === 'dashboard' || view === 'research' || view === 'reports' || view === 'settings') {
+      goToDashboard()
+    }
   }, [goToDashboard])
+
+  // Auto-collapse sidebar on small screens
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) {
+        setSidebarCollapsed(true)
+      }
+    }
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   /* ======== Research & Analyze ======== */
   const handleResearchSubmit = useCallback(async (formData: ResearchFormData) => {

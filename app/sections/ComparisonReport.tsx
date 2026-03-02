@@ -74,9 +74,50 @@ function EffortBadge({ effort }: { effort: string }) {
   )
 }
 
+const REPORT_STEPS = [
+  { label: 'Analyzing research data', detail: 'Reading and structuring findings from all sources' },
+  { label: 'Building compatibility matrix', detail: 'Scoring each tool across 6 evaluation dimensions' },
+  { label: 'Evaluating trade-offs', detail: 'Identifying pros, cons, and risk factors for each tool' },
+  { label: 'Generating recommendations', detail: 'Ranking tools based on overall assessment and fit' },
+  { label: 'Compiling final report', detail: 'Assembling executive summary, next steps, and PDF' },
+]
+
 function SkeletonLoader() {
+  const [activeStep, setActiveStep] = React.useState(0)
+
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveStep(prev => (prev < REPORT_STEPS.length - 1 ? prev + 1 : prev))
+    }, 5000)
+    return () => clearInterval(interval)
+  }, [])
+
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-4">
+    <div className="p-6 max-w-5xl mx-auto space-y-6">
+      {/* Report generation progress */}
+      <div className="rounded-xl border border-border p-5" style={{ background: 'hsl(232 16% 18%)', boxShadow: '0 4px 20px hsl(265 89% 72% / 0.06)' }}>
+        <div className="flex items-center gap-2 mb-4">
+          <FiLoader className="w-4 h-4 animate-spin" style={{ color: 'hsl(265 89% 72%)' }} />
+          <h3 className="text-sm font-semibold" style={{ color: 'hsl(265 89% 72%)' }}>Report Generation</h3>
+        </div>
+        {/* Step progress bar */}
+        <div className="flex gap-1.5 mb-4">
+          {REPORT_STEPS.map((_, idx) => (
+            <div
+              key={idx}
+              className="flex-1 h-1.5 rounded-full transition-all duration-700"
+              style={{
+                background: idx <= activeStep ? 'hsl(265 89% 72%)' : 'hsl(232 16% 28%)',
+                opacity: idx <= activeStep ? 1 : 0.4,
+              }}
+            />
+          ))}
+        </div>
+        <p className="text-sm font-medium text-foreground">{REPORT_STEPS[activeStep]?.label}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">{REPORT_STEPS[activeStep]?.detail}</p>
+      </div>
+
+      {/* Skeleton content */}
       <div className="skeleton h-8 w-72" />
       <div className="skeleton h-4 w-full" />
       <div className="skeleton h-4 w-4/5" />

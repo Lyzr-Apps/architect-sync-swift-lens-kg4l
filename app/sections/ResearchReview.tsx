@@ -63,10 +63,75 @@ function FindingBlock({ icon: Icon, label, color, content }: { icon: React.Eleme
   )
 }
 
-/* Skeleton loader */
+/* Agent step indicators for loading */
+const AGENT_STEPS = [
+  { label: 'Coordinating research agents', detail: 'Manager agent is delegating tasks to sub-agents', icon: FiLoader },
+  { label: 'Scanning GitHub repositories', detail: 'GitHub agent is analyzing repos, stars, issues, and releases', icon: FiGithub },
+  { label: 'Reviewing Notion documentation', detail: 'Notion agent is checking internal ADRs and knowledge bases', icon: SiNotion },
+  { label: 'Searching the web', detail: 'Web agent is gathering benchmarks, comparisons, and community feedback', icon: FiGlobe },
+  { label: 'Synthesizing findings', detail: 'Manager agent is aggregating all sub-agent results', icon: FiCheckCircle },
+]
+
 function SkeletonLoader() {
+  const [activeStep, setActiveStep] = React.useState(0)
+
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveStep(prev => (prev < AGENT_STEPS.length - 1 ? prev + 1 : prev))
+    }, 6000)
+    return () => clearInterval(interval)
+  }, [])
+
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-4">
+    <div className="p-6 max-w-4xl mx-auto space-y-6">
+      {/* Agent progress steps */}
+      <div className="rounded-xl border border-border p-5" style={{ background: 'hsl(232 16% 18%)', boxShadow: '0 4px 20px hsl(265 89% 72% / 0.06)' }}>
+        <h3 className="text-sm font-semibold mb-4" style={{ color: 'hsl(265 89% 72%)' }}>Agent Activity</h3>
+        <div className="space-y-3">
+          {AGENT_STEPS.map((step, idx) => {
+            const StepIcon = step.icon
+            const isActive = idx === activeStep
+            const isDone = idx < activeStep
+            return (
+              <div key={idx} className="flex items-start gap-3">
+                <div
+                  className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 transition-all duration-500"
+                  style={{
+                    background: isDone
+                      ? 'hsl(135 94% 60% / 0.15)'
+                      : isActive
+                        ? 'hsl(265 89% 72% / 0.15)'
+                        : 'hsl(232 16% 28%)',
+                    color: isDone
+                      ? 'hsl(135 94% 60%)'
+                      : isActive
+                        ? 'hsl(265 89% 72%)'
+                        : 'hsl(228 10% 42%)',
+                  }}
+                >
+                  {isDone ? (
+                    <FiCheckCircle className="w-3.5 h-3.5" />
+                  ) : isActive ? (
+                    <StepIcon className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <StepIcon className="w-3.5 h-3.5" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className={`text-sm font-medium transition-colors duration-500 ${isDone ? 'text-foreground/60' : isActive ? 'text-foreground' : 'text-muted-foreground/50'}`}>
+                    {step.label}
+                  </p>
+                  {isActive && (
+                    <p className="text-xs text-muted-foreground mt-0.5 animate-fade-in-up">{step.detail}</p>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Skeleton cards */}
       {[1, 2, 3].map(i => (
         <div key={i} className="rounded-xl border border-border p-5 space-y-3" style={{ background: 'hsl(232 16% 18%)' }}>
           <div className="skeleton h-6 w-48" />
