@@ -1,11 +1,7 @@
 'use client'
 
-import { FiArrowLeft, FiDownload, FiAlertTriangle, FiCheckCircle, FiLoader } from 'react-icons/fi'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import React from 'react'
+import { FiArrowLeft, FiDownload, FiAlertTriangle, FiCheckCircle, FiLoader, FiShield, FiTarget } from 'react-icons/fi'
 
 interface ComparisonReportProps {
   reportData: any
@@ -14,284 +10,315 @@ interface ComparisonReportProps {
   error: string | null
   onBack: () => void
   onBackToDashboard: () => void
-  activeAgentId: string | null
 }
 
-function renderMarkdown(text: string) {
+/* Render basic markdown */
+function RenderText({ text }: { text: string | undefined | null }) {
   if (!text) return null
+  const lines = String(text).split('\n')
   return (
-    <div className="space-y-1.5">
-      {text.split('\n').map((line, i) => {
-        if (line.startsWith('### ')) return <h4 key={i} className="font-semibold text-sm mt-3 mb-1 text-foreground">{line.slice(4)}</h4>
-        if (line.startsWith('## ')) return <h3 key={i} className="font-semibold text-base mt-3 mb-1 text-foreground">{line.slice(3)}</h3>
-        if (line.startsWith('# ')) return <h2 key={i} className="font-bold text-lg mt-4 mb-2 text-foreground">{line.slice(2)}</h2>
-        if (line.startsWith('- ') || line.startsWith('* ')) return <li key={i} className="ml-4 list-disc text-sm text-foreground/90">{formatInlineText(line.slice(2))}</li>
-        if (/^\d+\.\s/.test(line)) return <li key={i} className="ml-4 list-decimal text-sm text-foreground/90">{formatInlineText(line.replace(/^\d+\.\s/, ''))}</li>
-        if (!line.trim()) return <div key={i} className="h-1" />
-        return <p key={i} className="text-sm text-foreground/90">{formatInlineText(line)}</p>
+    <div className="space-y-1">
+      {lines.map((line, i) => {
+        if (line.startsWith('### ')) return <h4 key={i} className="font-semibold text-sm mt-2 text-foreground">{line.slice(4)}</h4>
+        if (line.startsWith('## ')) return <h3 key={i} className="font-semibold text-base mt-2 text-foreground">{line.slice(3)}</h3>
+        if (line.startsWith('- ') || line.startsWith('* ')) return <li key={i} className="ml-4 list-disc text-sm text-foreground/85">{renderBold(line.slice(2))}</li>
+        if (/^\d+\.\s/.test(line)) return <li key={i} className="ml-4 list-decimal text-sm text-foreground/85">{renderBold(line.replace(/^\d+\.\s/, ''))}</li>
+        if (!line.trim()) return <div key={i} className="h-0.5" />
+        return <p key={i} className="text-sm text-foreground/85 leading-relaxed">{renderBold(line)}</p>
       })}
     </div>
   )
 }
 
-function formatInlineText(text: string) {
+function renderBold(text: string) {
   const parts = text.split(/\*\*(.*?)\*\*/g)
   if (parts.length === 1) return text
-  return parts.map((part, i) => i % 2 === 1 ? <strong key={i} className="font-semibold text-foreground">{part}</strong> : part)
+  return parts.map((p, i) => i % 2 === 1 ? <strong key={i} className="font-semibold text-foreground">{p}</strong> : p)
 }
 
-function scoreColor(score: string): string {
+/* Score color helper */
+function getScoreStyle(score: string): { bg: string; fg: string } {
   const num = parseFloat(score)
   if (!isNaN(num)) {
-    if (num >= 7) return 'bg-[hsl(135,94%,60%)]/20 text-[hsl(135,94%,60%)]'
-    if (num >= 4) return 'bg-[hsl(31,100%,65%)]/20 text-[hsl(31,100%,65%)]'
-    return 'bg-destructive/20 text-destructive'
+    if (num >= 7) return { bg: 'hsl(135 94% 60% / 0.15)', fg: 'hsl(135 94% 60%)' }
+    if (num >= 4) return { bg: 'hsl(31 100% 65% / 0.15)', fg: 'hsl(31 100% 65%)' }
+    return { bg: 'hsl(0 100% 62% / 0.15)', fg: 'hsl(0 100% 62%)' }
   }
-  const lower = (score ?? '').toLowerCase()
-  if (lower.includes('high') || lower.includes('good') || lower.includes('excellent') || lower.includes('strong')) return 'bg-[hsl(135,94%,60%)]/20 text-[hsl(135,94%,60%)]'
-  if (lower.includes('medium') || lower.includes('moderate') || lower.includes('fair')) return 'bg-[hsl(31,100%,65%)]/20 text-[hsl(31,100%,65%)]'
-  if (lower.includes('low') || lower.includes('poor') || lower.includes('weak')) return 'bg-destructive/20 text-destructive'
-  return 'bg-muted text-muted-foreground'
+  const lower = (score || '').toLowerCase()
+  if (lower.includes('high') || lower.includes('good') || lower.includes('excellent')) return { bg: 'hsl(135 94% 60% / 0.15)', fg: 'hsl(135 94% 60%)' }
+  if (lower.includes('medium') || lower.includes('moderate')) return { bg: 'hsl(31 100% 65% / 0.15)', fg: 'hsl(31 100% 65%)' }
+  if (lower.includes('low') || lower.includes('poor')) return { bg: 'hsl(0 100% 62% / 0.15)', fg: 'hsl(0 100% 62%)' }
+  return { bg: 'hsl(232 16% 28%)', fg: 'hsl(228 10% 62%)' }
 }
 
-function effortBadge(effort: string) {
-  const lower = (effort ?? '').toLowerCase()
-  let color = 'bg-muted text-muted-foreground'
-  if (lower.includes('low')) color = 'bg-[hsl(135,94%,60%)]/20 text-[hsl(135,94%,60%)]'
-  else if (lower.includes('very high')) color = 'bg-destructive/20 text-destructive'
-  else if (lower.includes('high')) color = 'bg-[hsl(31,100%,65%)]/20 text-[hsl(31,100%,65%)]'
-  else if (lower.includes('medium')) color = 'bg-[hsl(191,97%,70%)]/20 text-[hsl(191,97%,70%)]'
-  return <Badge variant="outline" className={`text-xs ${color} border-current/20`}>{effort}</Badge>
+function ScoreBadge({ score }: { score: string }) {
+  const { bg, fg } = getScoreStyle(score)
+  return (
+    <span className="text-xs font-semibold px-2 py-0.5 rounded-md" style={{ background: bg, color: fg }}>
+      {score || '-'}
+    </span>
+  )
+}
+
+function EffortBadge({ effort }: { effort: string }) {
+  const lower = (effort || '').toLowerCase()
+  let bg = 'hsl(232 16% 28%)', fg = 'hsl(228 10% 62%)'
+  if (lower.includes('low')) { bg = 'hsl(135 94% 60% / 0.15)'; fg = 'hsl(135 94% 60%)' }
+  else if (lower.includes('very high')) { bg = 'hsl(0 100% 62% / 0.15)'; fg = 'hsl(0 100% 62%)' }
+  else if (lower.includes('high')) { bg = 'hsl(31 100% 65% / 0.15)'; fg = 'hsl(31 100% 65%)' }
+  else if (lower.includes('medium')) { bg = 'hsl(191 97% 70% / 0.15)'; fg = 'hsl(191 97% 70%)' }
+  return (
+    <span className="text-xs font-medium px-2 py-0.5 rounded-md" style={{ background: bg, color: fg }}>
+      {effort}
+    </span>
+  )
 }
 
 function SkeletonLoader() {
   return (
-    <div className="space-y-4 p-6 max-w-5xl mx-auto">
-      <div className="skeleton h-8 w-64 rounded-lg" />
-      <div className="skeleton h-4 w-full rounded-lg" />
-      <div className="skeleton h-4 w-3/4 rounded-lg" />
-      <div className="skeleton h-40 w-full rounded-xl mt-4" />
-      <div className="skeleton h-32 w-full rounded-xl" />
-      <div className="skeleton h-32 w-full rounded-xl" />
+    <div className="p-6 max-w-5xl mx-auto space-y-4">
+      <div className="skeleton h-8 w-72" />
+      <div className="skeleton h-4 w-full" />
+      <div className="skeleton h-4 w-4/5" />
+      <div className="skeleton h-48 w-full mt-4 rounded-xl" />
+      <div className="skeleton h-36 w-full rounded-xl" />
+      <div className="skeleton h-36 w-full rounded-xl" />
     </div>
   )
 }
 
-export default function ComparisonReport({ reportData, reportFiles, loading, error, onBack, onBackToDashboard, activeAgentId }: ComparisonReportProps) {
+const DIMENSIONS = [
+  { key: 'technical_compatibility', label: 'Technical' },
+  { key: 'implementation_effort', label: 'Effort' },
+  { key: 'performance', label: 'Perf.' },
+  { key: 'scalability', label: 'Scale' },
+  { key: 'security', label: 'Security' },
+  { key: 'compliance', label: 'Compliance' },
+]
+
+export default function ComparisonReport({ reportData, reportFiles, loading, error, onBack, onBackToDashboard }: ComparisonReportProps) {
   const matrix = Array.isArray(reportData?.compatibility_matrix) ? reportData.compatibility_matrix : []
   const tradeOffs = Array.isArray(reportData?.trade_off_analysis) ? reportData.trade_off_analysis : []
   const recommendations = Array.isArray(reportData?.ranked_recommendations) ? reportData.ranked_recommendations : []
   const files = Array.isArray(reportFiles) ? reportFiles : []
-  const matrixDimensions = ['technical_compatibility', 'implementation_effort', 'performance', 'scalability', 'security', 'compliance']
-  const dimensionLabels: Record<string, string> = {
-    technical_compatibility: 'Technical',
-    implementation_effort: 'Effort',
-    performance: 'Perf.',
-    scalability: 'Scale',
-    security: 'Security',
-    compliance: 'Compliance',
-  }
+  const pdfUrl = files.length > 0 ? files[0]?.file_url : null
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-card/50">
+      {/* Header */}
+      <div className="flex items-center justify-between px-6 py-3 border-b border-border flex-shrink-0" style={{ background: 'hsl(232 16% 18% / 0.6)' }}>
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" onClick={onBack} className="text-muted-foreground hover:text-foreground">
-            <FiArrowLeft className="w-4 h-4 mr-1" />
-            Research
-          </Button>
+          <button onClick={onBack} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <FiArrowLeft className="w-4 h-4" /> Research
+          </button>
           <div>
-            <h2 className="text-lg font-semibold text-foreground">{reportData?.report_title ?? 'Comparison Report'}</h2>
+            <h2 className="text-lg font-semibold text-foreground">{reportData?.report_title || 'Comparison Report'}</h2>
             <p className="text-xs text-muted-foreground">Detailed analysis and recommendations</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {activeAgentId && (
-            <Badge variant="outline" className="text-xs text-[hsl(191,97%,70%)] border-[hsl(191,97%,70%)]/30">
-              <FiLoader className="w-3 h-3 mr-1 animate-spin" />
-              Generating
-            </Badge>
+          {loading && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full"
+              style={{ background: 'hsl(191 97% 70% / 0.12)', color: 'hsl(191 97% 70%)' }}>
+              <FiLoader className="w-3 h-3 animate-spin" /> Generating
+            </span>
           )}
-          {files.length > 0 && (
-            <a href={files[0]?.file_url} target="_blank" rel="noopener noreferrer">
-              <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg">
-                <FiDownload className="w-4 h-4 mr-1" />
-                Download PDF
-              </Button>
+          {pdfUrl && (
+            <a href={pdfUrl} target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-opacity hover:opacity-90"
+              style={{ background: 'hsl(265 89% 72%)', color: '#fff' }}>
+              <FiDownload className="w-4 h-4" /> Download PDF
             </a>
           )}
         </div>
       </div>
 
+      {/* Content */}
       {loading ? (
         <SkeletonLoader />
       ) : error ? (
         <div className="flex-1 flex items-center justify-center p-6">
-          <Card className="bg-card border-border rounded-xl max-w-md w-full">
-            <CardContent className="flex flex-col items-center py-10 text-center">
-              <FiAlertTriangle className="w-10 h-10 text-destructive mb-4" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">Report Generation Failed</h3>
-              <p className="text-sm text-muted-foreground mb-4">{error}</p>
-              <Button variant="outline" onClick={onBack} className="rounded-lg">Go Back</Button>
-            </CardContent>
-          </Card>
+          <div className="rounded-xl border border-border p-10 max-w-md w-full text-center" style={{ background: 'hsl(232 16% 18%)' }}>
+            <FiAlertTriangle className="w-10 h-10 mx-auto mb-4" style={{ color: 'hsl(0 100% 62%)' }} />
+            <h3 className="text-lg font-semibold text-foreground mb-2">Report Generation Failed</h3>
+            <p className="text-sm text-muted-foreground mb-4">{error}</p>
+            <button onClick={onBack} className="px-4 py-2 rounded-lg border border-border text-sm text-foreground hover:bg-secondary/40 transition-colors">
+              Go Back
+            </button>
+          </div>
         </div>
       ) : (
-        <ScrollArea className="flex-1">
-          <div className="p-6 max-w-5xl mx-auto space-y-6">
+        <div className="flex-1 overflow-y-auto">
+          <div className="p-6 max-w-5xl mx-auto space-y-6 pb-12">
+            {/* Executive Summary */}
             {reportData?.executive_summary && (
-              <Card className="bg-card border-border rounded-xl shadow-lg shadow-[hsl(265,89%,72%)]/5">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-semibold text-primary">Executive Summary</CardTitle>
-                </CardHeader>
-                <CardContent>{renderMarkdown(reportData.executive_summary)}</CardContent>
-              </Card>
+              <div className="rounded-xl border border-border p-5" style={{ background: 'hsl(232 16% 18%)', boxShadow: '0 4px 20px hsl(265 89% 72% / 0.06)' }}>
+                <h3 className="text-sm font-semibold mb-2" style={{ color: 'hsl(265 89% 72%)' }}>Executive Summary</h3>
+                <RenderText text={reportData.executive_summary} />
+              </div>
             )}
 
+            {/* Compatibility Matrix */}
             {matrix.length > 0 && (
-              <Card className="bg-card border-border rounded-xl shadow-lg shadow-[hsl(265,89%,72%)]/5">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-semibold text-foreground">Compatibility Matrix</CardTitle>
-                </CardHeader>
-                <CardContent className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="border-border">
-                        <TableHead className="text-muted-foreground">Tool</TableHead>
-                        {matrixDimensions.map((d) => (
-                          <TableHead key={d} className="text-muted-foreground text-center text-xs">{dimensionLabels[d] ?? d}</TableHead>
+              <div className="rounded-xl border border-border overflow-hidden" style={{ background: 'hsl(232 16% 18%)', boxShadow: '0 4px 20px hsl(265 89% 72% / 0.06)' }}>
+                <div className="px-5 py-3 border-b border-border">
+                  <h3 className="text-sm font-semibold text-foreground">Compatibility Matrix</h3>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-border">
+                        <th className="text-left px-4 py-3 text-xs text-muted-foreground font-semibold">Tool</th>
+                        {DIMENSIONS.map(d => (
+                          <th key={d.key} className="text-center px-3 py-3 text-xs text-muted-foreground font-semibold">{d.label}</th>
                         ))}
-                        <TableHead className="text-muted-foreground text-center text-xs">Overall</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
+                        <th className="text-center px-3 py-3 text-xs text-muted-foreground font-semibold">Overall</th>
+                      </tr>
+                    </thead>
+                    <tbody>
                       {matrix.map((row: any, idx: number) => (
-                        <TableRow key={idx} className="border-border">
-                          <TableCell className="font-medium text-foreground text-sm">{row?.tool_name ?? '-'}</TableCell>
-                          {matrixDimensions.map((d) => (
-                            <TableCell key={d} className="text-center">
-                              <Badge variant="outline" className={`text-xs ${scoreColor(row?.[d] ?? '')} border-current/20`}>
-                                {row?.[d] ?? '-'}
-                              </Badge>
-                            </TableCell>
+                        <tr key={idx} className="border-b border-border/50 last:border-0 hover:bg-secondary/10 transition-colors">
+                          <td className="px-4 py-3 font-medium text-foreground">{row?.tool_name || '-'}</td>
+                          {DIMENSIONS.map(d => (
+                            <td key={d.key} className="px-3 py-3 text-center">
+                              <ScoreBadge score={row?.[d.key] || '-'} />
+                            </td>
                           ))}
-                          <TableCell className="text-center">
-                            <Badge className={`text-xs font-bold ${scoreColor(row?.overall_score ?? '')} border-0`}>
-                              {row?.overall_score ?? '-'}
-                            </Badge>
-                          </TableCell>
-                        </TableRow>
+                          <td className="px-3 py-3 text-center">
+                            <span
+                              className="text-xs font-bold px-2.5 py-1 rounded-lg inline-block"
+                              style={{
+                                background: getScoreStyle(row?.overall_score || '').bg,
+                                color: getScoreStyle(row?.overall_score || '').fg,
+                              }}
+                            >
+                              {row?.overall_score || '-'}
+                            </span>
+                          </td>
+                        </tr>
                       ))}
-                    </TableBody>
-                  </Table>
-                </CardContent>
-              </Card>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             )}
 
+            {/* Trade-Off Analysis */}
             {tradeOffs.length > 0 && (
               <div>
-                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Trade-Off Analysis</h3>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Trade-Off Analysis</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {tradeOffs.map((item: any, idx: number) => (
-                    <Card key={idx} className="bg-card border-border rounded-xl shadow-lg shadow-[hsl(265,89%,72%)]/5">
-                      <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-semibold text-foreground">{item?.tool_name ?? `Tool ${idx + 1}`}</CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-3">
-                        {item?.pros && (
-                          <div className="rounded-lg bg-[hsl(135,94%,60%)]/5 p-3 border border-[hsl(135,94%,60%)]/10">
-                            <h4 className="text-xs font-semibold text-[hsl(135,94%,60%)] mb-1 flex items-center gap-1"><FiCheckCircle className="w-3 h-3" /> Pros</h4>
-                            <div className="text-sm text-foreground/80">{renderMarkdown(item.pros)}</div>
-                          </div>
-                        )}
-                        {item?.cons && (
-                          <div className="rounded-lg bg-destructive/5 p-3 border border-destructive/10">
-                            <h4 className="text-xs font-semibold text-destructive mb-1 flex items-center gap-1"><FiAlertTriangle className="w-3 h-3" /> Cons</h4>
-                            <div className="text-sm text-foreground/80">{renderMarkdown(item.cons)}</div>
-                          </div>
-                        )}
-                        {item?.risk_factors && (
-                          <div className="rounded-lg bg-[hsl(31,100%,65%)]/5 p-3 border border-[hsl(31,100%,65%)]/10">
-                            <h4 className="text-xs font-semibold text-[hsl(31,100%,65%)] mb-1">Risk Factors</h4>
-                            <div className="text-sm text-foreground/80">{renderMarkdown(item.risk_factors)}</div>
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
+                    <div key={idx} className="rounded-xl border border-border p-5 space-y-3"
+                      style={{ background: 'hsl(232 16% 18%)', boxShadow: '0 4px 20px hsl(265 89% 72% / 0.06)' }}>
+                      <h4 className="font-semibold text-foreground">{item?.tool_name || `Tool ${idx + 1}`}</h4>
+
+                      {item?.pros && (
+                        <div className="rounded-lg p-3 border" style={{ background: 'hsl(135 94% 60% / 0.04)', borderColor: 'hsl(135 94% 60% / 0.12)' }}>
+                          <h5 className="text-xs font-semibold mb-1.5 flex items-center gap-1" style={{ color: 'hsl(135 94% 60%)' }}>
+                            <FiCheckCircle className="w-3 h-3" /> Pros
+                          </h5>
+                          <RenderText text={item.pros} />
+                        </div>
+                      )}
+
+                      {item?.cons && (
+                        <div className="rounded-lg p-3 border" style={{ background: 'hsl(0 100% 62% / 0.04)', borderColor: 'hsl(0 100% 62% / 0.12)' }}>
+                          <h5 className="text-xs font-semibold mb-1.5 flex items-center gap-1" style={{ color: 'hsl(0 100% 62%)' }}>
+                            <FiAlertTriangle className="w-3 h-3" /> Cons
+                          </h5>
+                          <RenderText text={item.cons} />
+                        </div>
+                      )}
+
+                      {item?.risk_factors && (
+                        <div className="rounded-lg p-3 border" style={{ background: 'hsl(31 100% 65% / 0.04)', borderColor: 'hsl(31 100% 65% / 0.12)' }}>
+                          <h5 className="text-xs font-semibold mb-1.5" style={{ color: 'hsl(31 100% 65%)' }}>Risk Factors</h5>
+                          <RenderText text={item.risk_factors} />
+                        </div>
+                      )}
+                    </div>
                   ))}
                 </div>
               </div>
             )}
 
+            {/* Ranked Recommendations */}
             {recommendations.length > 0 && (
-              <Card className="bg-card border-border rounded-xl shadow-lg shadow-[hsl(265,89%,72%)]/5">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-semibold text-foreground">Ranked Recommendations</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
+              <div className="rounded-xl border border-border overflow-hidden" style={{ background: 'hsl(232 16% 18%)', boxShadow: '0 4px 20px hsl(265 89% 72% / 0.06)' }}>
+                <div className="px-5 py-3 border-b border-border">
+                  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                    <FiTarget className="w-4 h-4" style={{ color: 'hsl(265 89% 72%)' }} /> Ranked Recommendations
+                  </h3>
+                </div>
+                <div className="divide-y divide-border/50">
                   {recommendations.map((rec: any, idx: number) => (
-                    <div key={idx} className="flex gap-4 p-3 rounded-lg bg-background/50 border border-border/50">
-                      <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center text-sm font-bold">
-                        {rec?.rank ?? idx + 1}
+                    <div key={idx} className="flex gap-4 px-5 py-4 hover:bg-secondary/10 transition-colors">
+                      <div
+                        className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold"
+                        style={{ background: 'hsl(265 89% 72% / 0.15)', color: 'hsl(265 89% 72%)' }}
+                      >
+                        {rec?.rank || idx + 1}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <span className="font-semibold text-foreground text-sm">{rec?.tool_name ?? '-'}</span>
-                          {rec?.effort_estimate && effortBadge(rec.effort_estimate)}
+                          <span className="font-semibold text-foreground text-sm">{rec?.tool_name || '-'}</span>
+                          {rec?.effort_estimate && <EffortBadge effort={rec.effort_estimate} />}
                           {rec?.timeline && (
-                            <Badge variant="outline" className="text-xs text-muted-foreground border-border">{rec.timeline}</Badge>
+                            <span className="text-xs px-2 py-0.5 rounded-md border border-border text-muted-foreground">
+                              {rec.timeline}
+                            </span>
                           )}
                         </div>
-                        {rec?.rationale && <div className="text-sm text-foreground/80">{renderMarkdown(rec.rationale)}</div>}
+                        {rec?.rationale && <RenderText text={rec.rationale} />}
                       </div>
                     </div>
                   ))}
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             )}
 
+            {/* Security & Compliance */}
             {reportData?.security_compliance_notes && (
-              <Card className="bg-card border-border rounded-xl shadow-lg shadow-[hsl(265,89%,72%)]/5">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-semibold text-[hsl(326,100%,68%)]">Security & Compliance Notes</CardTitle>
-                </CardHeader>
-                <CardContent>{renderMarkdown(reportData.security_compliance_notes)}</CardContent>
-              </Card>
+              <div className="rounded-xl border border-border p-5" style={{ background: 'hsl(232 16% 18%)', boxShadow: '0 4px 20px hsl(265 89% 72% / 0.06)' }}>
+                <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5" style={{ color: 'hsl(326 100% 68%)' }}>
+                  <FiShield className="w-4 h-4" /> Security & Compliance Notes
+                </h3>
+                <RenderText text={reportData.security_compliance_notes} />
+              </div>
             )}
 
+            {/* Next Steps */}
             {reportData?.next_steps && (
-              <Card className="bg-card border-border rounded-xl shadow-lg shadow-[hsl(265,89%,72%)]/5">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-semibold text-[hsl(135,94%,60%)]">Next Steps</CardTitle>
-                </CardHeader>
-                <CardContent>{renderMarkdown(reportData.next_steps)}</CardContent>
-              </Card>
+              <div className="rounded-xl border border-border p-5" style={{ background: 'hsl(232 16% 18%)', boxShadow: '0 4px 20px hsl(265 89% 72% / 0.06)' }}>
+                <h3 className="text-sm font-semibold mb-2" style={{ color: 'hsl(135 94% 60%)' }}>Next Steps</h3>
+                <RenderText text={reportData.next_steps} />
+              </div>
             )}
 
+            {/* Caveats */}
             {reportData?.caveats && (
-              <Card className="bg-card border-border rounded-xl shadow-lg shadow-[hsl(265,89%,72%)]/5">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-semibold text-muted-foreground">Caveats</CardTitle>
-                </CardHeader>
-                <CardContent>{renderMarkdown(reportData.caveats)}</CardContent>
-              </Card>
+              <div className="rounded-xl border border-border p-5" style={{ background: 'hsl(232 16% 18%)' }}>
+                <h3 className="text-sm font-semibold mb-2 text-muted-foreground">Caveats</h3>
+                <RenderText text={reportData.caveats} />
+              </div>
             )}
 
-            <div className="flex items-center justify-center gap-3 pt-4 pb-8">
-              <Button variant="outline" onClick={onBackToDashboard} className="rounded-lg border-border text-muted-foreground hover:text-foreground">
+            {/* Bottom actions */}
+            <div className="flex items-center justify-center gap-3 pt-4 pb-4">
+              <button onClick={onBackToDashboard} className="px-4 py-2 rounded-lg border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors">
                 Back to Dashboard
-              </Button>
-              {files.length > 0 && (
-                <a href={files[0]?.file_url} target="_blank" rel="noopener noreferrer">
-                  <Button className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg">
-                    <FiDownload className="w-4 h-4 mr-1" />
-                    Download Full Report
-                  </Button>
+              </button>
+              {pdfUrl && (
+                <a href={pdfUrl} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-opacity hover:opacity-90"
+                  style={{ background: 'hsl(265 89% 72%)', color: '#fff' }}>
+                  <FiDownload className="w-4 h-4" /> Download Full Report
                 </a>
               )}
             </div>
           </div>
-        </ScrollArea>
+        </div>
       )}
     </div>
   )

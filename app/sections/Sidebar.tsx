@@ -1,64 +1,80 @@
 'use client'
 
+import React from 'react'
 import { FiHome, FiSearch, FiFileText, FiSettings, FiChevronLeft, FiChevronRight } from 'react-icons/fi'
 import { VscBeaker } from 'react-icons/vsc'
-import { Button } from '@/components/ui/button'
 
 interface SidebarProps {
   collapsed: boolean
-  onToggleCollapse: () => void
+  onToggle: () => void
   activeView: string
   onNavigate: (view: string) => void
 }
 
-const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Dashboard', icon: FiHome },
-  { id: 'research', label: 'Research Sessions', icon: FiSearch },
-  { id: 'reports', label: 'Reports', icon: FiFileText },
-  { id: 'settings', label: 'Settings', icon: FiSettings },
+const NAV = [
+  { id: 'dashboard', label: 'Dashboard', Icon: FiHome },
+  { id: 'research', label: 'Research Sessions', Icon: FiSearch },
+  { id: 'reports', label: 'Reports', Icon: FiFileText },
+  { id: 'settings', label: 'Settings', Icon: FiSettings },
 ]
 
-export default function Sidebar({ collapsed, onToggleCollapse, activeView, onNavigate }: SidebarProps) {
+export default function Sidebar({ collapsed, onToggle, activeView, onNavigate }: SidebarProps) {
   return (
-    <div className={`flex flex-col h-screen bg-[hsl(231,18%,12%)] border-r border-border transition-all duration-300 ${collapsed ? 'w-16' : 'w-60'}`}>
-      <div className="flex items-center gap-3 px-4 py-5 border-b border-border">
-        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/20 text-primary flex-shrink-0">
-          <VscBeaker className="w-5 h-5" />
+    <aside
+      className={`flex flex-col h-full border-r border-border transition-all duration-300 ease-in-out flex-shrink-0 ${
+        collapsed ? 'w-[60px]' : 'w-[240px]'
+      }`}
+      style={{ background: 'hsl(231 18% 12%)' }}
+    >
+      {/* Brand */}
+      <div className="flex items-center gap-3 px-4 h-16 border-b border-border flex-shrink-0">
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+          style={{ background: 'hsl(265 89% 72% / 0.15)' }}>
+          <VscBeaker className="w-[18px] h-[18px]" style={{ color: 'hsl(265 89% 72%)' }} />
         </div>
         {!collapsed && (
-          <div className="overflow-hidden">
-            <h1 className="text-sm font-semibold text-foreground truncate">Integration Research</h1>
-            <p className="text-xs text-muted-foreground truncate">Assistant</p>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground truncate leading-tight">Integration Research</p>
+            <p className="text-[11px] text-muted-foreground truncate leading-tight">Assistant</p>
           </div>
         )}
       </div>
 
-      <nav className="flex-1 py-4 px-2 space-y-1">
-        {NAV_ITEMS.map((item) => {
-          const isActive = activeView === item.id || (item.id === 'dashboard' && activeView === 'dashboard')
+      {/* Nav Items */}
+      <nav className="flex-1 py-3 px-2 space-y-0.5 overflow-y-auto">
+        {NAV.map(({ id, label, Icon }) => {
+          const active = activeView === id
           return (
             <button
-              key={item.id}
-              onClick={() => onNavigate(item.id)}
-              className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm transition-all duration-200 ${isActive ? 'bg-[hsl(232,16%,20%)] text-primary font-medium' : 'text-muted-foreground hover:text-foreground hover:bg-[hsl(232,16%,18%)]'}`}
+              key={id}
+              onClick={() => onNavigate(id)}
+              className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm transition-colors duration-150 ${
+                active
+                  ? 'font-medium'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+              style={active ? {
+                background: 'hsl(232 16% 20%)',
+                color: 'hsl(265 89% 72%)',
+              } : undefined}
+              title={collapsed ? label : undefined}
             >
-              <item.icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-primary' : ''}`} />
-              {!collapsed && <span className="truncate">{item.label}</span>}
+              <Icon className="w-4 h-4 flex-shrink-0" />
+              {!collapsed && <span className="truncate">{label}</span>}
             </button>
           )
         })}
       </nav>
 
-      <div className="p-2 border-t border-border">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onToggleCollapse}
-          className="w-full flex items-center justify-center text-muted-foreground hover:text-foreground"
+      {/* Collapse toggle */}
+      <div className="px-2 py-3 border-t border-border flex-shrink-0">
+        <button
+          onClick={onToggle}
+          className="w-full flex items-center justify-center py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
         >
           {collapsed ? <FiChevronRight className="w-4 h-4" /> : <FiChevronLeft className="w-4 h-4" />}
-        </Button>
+        </button>
       </div>
-    </div>
+    </aside>
   )
 }
