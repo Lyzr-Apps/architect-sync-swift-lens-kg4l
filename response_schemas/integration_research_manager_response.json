@@ -1,0 +1,56 @@
+{
+  "agent_name": "Integration Research Manager",
+  "agent_id": "69a4d4a85a09117b82f54add",
+  "description": "Coordinates sub-agents to retrieve documentation from GitHub, Notion, and web sources; aggregates and structures all findings into a unified research summary for review",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "research_summary": {
+      "tools_evaluated": [
+        {
+          "tool_name": "string",
+          "github_findings": "string",
+          "notion_findings": "string",
+          "web_findings": "string",
+          "compatibility_assessment": "string",
+          "key_concerns": "string",
+          "viability_rating": "string"
+        }
+      ],
+      "cross_cutting_findings": "string",
+      "conflicting_information": "string",
+      "overall_assessment": "string"
+    },
+    "sources_consulted": "string",
+    "timestamp": "string"
+  },
+  "example_response": {
+    "research_summary": {
+      "tools_evaluated": [
+        {
+          "tool_name": "sample string",
+          "github_findings": "sample string",
+          "notion_findings": "sample string",
+          "web_findings": "sample string",
+          "compatibility_assessment": "sample string",
+          "key_concerns": "sample string",
+          "viability_rating": "sample string"
+        }
+      ],
+      "cross_cutting_findings": "sample string",
+      "conflicting_information": "sample string",
+      "overall_assessment": "sample string"
+    },
+    "sources_consulted": "sample string",
+    "timestamp": "sample string"
+  },
+  "has_module_outputs": true,
+  "module_outputs_example": {
+    "artifact_files": [
+      {
+        "file_url": "https://example.com/file.pdf"
+      }
+    ]
+  }
+}

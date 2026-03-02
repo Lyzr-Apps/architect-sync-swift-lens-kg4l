@@ -1,0 +1,59 @@
+{
+  "nodes": [
+    {
+      "id": "input_node",
+      "type": "Input",
+      "label": "User Query",
+      "nodeCategory": "input"
+    },
+    {
+      "id": "manager_agent",
+      "type": "Agent",
+      "label": "Integration Research Manager",
+      "nodeCategory": "agent",
+      "agent_id": "69a4d4a85a09117b82f54add"
+    },
+    {
+      "id": "github_agent",
+      "type": "Agent",
+      "label": "GitHub Documentation Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69a4d49374945f59deb42667"
+    },
+    {
+      "id": "notion_agent",
+      "type": "Agent",
+      "label": "Notion Documentation Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69a4d493bda11ef6b419ebda"
+    },
+    {
+      "id": "web_agent",
+      "type": "Agent",
+      "label": "Web Research Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69a4d47683d9f94e959ef282"
+    },
+    {
+      "id": "report_agent",
+      "type": "Agent",
+      "label": "Comparison Report Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69a4d4bb8074d73c14ba551c"
+    },
+    {
+      "id": "output_node",
+      "type": "Output",
+      "label": "Research Output",
+      "nodeCategory": "end"
+    }
+  ],
+  "edges": [
+    { "source": "input_node", "target": "manager_agent" },
+    { "source": "manager_agent", "target": "github_agent" },
+    { "source": "manager_agent", "target": "notion_agent" },
+    { "source": "manager_agent", "target": "web_agent" },
+    { "source": "manager_agent", "target": "report_agent" },
+    { "source": "report_agent", "target": "output_node" }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "agent_name": "Web Research Agent",
+  "agent_id": "69a4d47683d9f94e959ef282",
+  "description": "Searches the web for tool compatibility data, benchmarks, real-world usage patterns, security advisories, and community feedback",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "web_findings": [
+      {
+        "tool_name": "string",
+        "compatibility_data": "string",
+        "benchmarks": "string",
+        "community_sentiment": "string",
+        "security_info": "string",
+        "pricing_licensing": "string",
+        "alternatives": "string",
+        "sources": "string"
+      }
+    ],
+    "summary": "string"
+  },
+  "example_response": {
+    "web_findings": [
+      {
+        "tool_name": "sample string",
+        "compatibility_data": "sample string",
+        "benchmarks": "sample string",
+        "community_sentiment": "sample string",
+        "security_info": "sample string",
+        "pricing_licensing": "sample string",
+        "alternatives": "sample string",
+        "sources": "sample string"
+      }
+    ],
+    "summary": "sample string"
+  }
+}

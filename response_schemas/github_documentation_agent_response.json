@@ -1,0 +1,38 @@
+{
+  "agent_name": "GitHub Documentation Agent",
+  "agent_id": "69a4d49374945f59deb42667",
+  "description": "Retrieves repository READMEs, issues, release notes, and code structure from GitHub repos relevant to the queried tools",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "github_findings": [
+      {
+        "tool_name": "string",
+        "repository_url": "string",
+        "readme_summary": "string",
+        "recent_issues": "string",
+        "release_notes": "string",
+        "activity_metrics": "string",
+        "compatibility_notes": "string",
+        "security_advisories": "string"
+      }
+    ],
+    "summary": "string"
+  },
+  "example_response": {
+    "github_findings": [
+      {
+        "tool_name": "sample string",
+        "repository_url": "sample string",
+        "readme_summary": "sample string",
+        "recent_issues": "sample string",
+        "release_notes": "sample string",
+        "activity_metrics": "sample string",
+        "compatibility_notes": "sample string",
+        "security_advisories": "sample string"
+      }
+    ],
+    "summary": "sample string"
+  }
+}

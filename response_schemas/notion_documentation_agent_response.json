@@ -1,0 +1,36 @@
+{
+  "agent_name": "Notion Documentation Agent",
+  "agent_id": "69a4d493bda11ef6b419ebda",
+  "description": "Pulls internal architecture documents, decision records, and integration notes from connected Notion workspaces",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "notion_findings": [
+      {
+        "document_title": "string",
+        "document_type": "string",
+        "relevant_content": "string",
+        "key_decisions": "string",
+        "author": "string",
+        "date": "string",
+        "relevance_notes": "string"
+      }
+    ],
+    "summary": "string"
+  },
+  "example_response": {
+    "notion_findings": [
+      {
+        "document_title": "sample string",
+        "document_type": "sample string",
+        "relevant_content": "sample string",
+        "key_decisions": "sample string",
+        "author": "sample string",
+        "date": "sample string",
+        "relevance_notes": "sample string"
+      }
+    ],
+    "summary": "sample string"
+  }
+}

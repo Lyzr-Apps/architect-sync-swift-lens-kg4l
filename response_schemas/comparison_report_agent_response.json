@@ -1,0 +1,88 @@
+{
+  "agent_name": "Comparison Report Agent",
+  "agent_id": "69a4d4bb8074d73c14ba551c",
+  "description": "Synthesizes aggregated research into a structured comparison report with compatibility scores, effort estimates, trade-off analysis, and actionable integration recommendations",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "report_title": "string",
+    "executive_summary": "string",
+    "compatibility_matrix": [
+      {
+        "tool_name": "string",
+        "technical_compatibility": "string",
+        "implementation_effort": "string",
+        "performance": "string",
+        "scalability": "string",
+        "security": "string",
+        "compliance": "string",
+        "overall_score": "string"
+      }
+    ],
+    "trade_off_analysis": [
+      {
+        "tool_name": "string",
+        "pros": "string",
+        "cons": "string",
+        "risk_factors": "string"
+      }
+    ],
+    "ranked_recommendations": [
+      {
+        "rank": "string",
+        "tool_name": "string",
+        "rationale": "string",
+        "effort_estimate": "string",
+        "timeline": "string"
+      }
+    ],
+    "security_compliance_notes": "string",
+    "next_steps": "string",
+    "caveats": "string"
+  },
+  "example_response": {
+    "report_title": "sample string",
+    "executive_summary": "sample string",
+    "compatibility_matrix": [
+      {
+        "tool_name": "sample string",
+        "technical_compatibility": "sample string",
+        "implementation_effort": "sample string",
+        "performance": "sample string",
+        "scalability": "sample string",
+        "security": "sample string",
+        "compliance": "sample string",
+        "overall_score": "sample string"
+      }
+    ],
+    "trade_off_analysis": [
+      {
+        "tool_name": "sample string",
+        "pros": "sample string",
+        "cons": "sample string",
+        "risk_factors": "sample string"
+      }
+    ],
+    "ranked_recommendations": [
+      {
+        "rank": "sample string",
+        "tool_name": "sample string",
+        "rationale": "sample string",
+        "effort_estimate": "sample string",
+        "timeline": "sample string"
+      }
+    ],
+    "security_compliance_notes": "sample string",
+    "next_steps": "sample string",
+    "caveats": "sample string"
+  },
+  "has_module_outputs": true,
+  "module_outputs_example": {
+    "artifact_files": [
+      {
+        "file_url": "https://example.com/file.pdf"
+      }
+    ]
+  }
+}
